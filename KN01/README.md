@@ -193,9 +193,32 @@ Diesmal zeigt `cloud-init status` **done**, es gab keine Fehler.
 
 ## D) Reflexion: von Hand vs. automatisiert
 
-| Variante | Meine aktive Arbeitszeit |
-|---|---|
-| Von Hand (VM `manuell`) | _TODO_ |
-| Mit cloud-init (ein Befehl) | _TODO_ |
+Ich habe eine neue VM ohne cloud-init erstellt (`multipass launch --name manuell 26.04`) und den Zustand von `kn01v2` von Hand nachgebaut:
 
-_TODO: Reflexion kommt, wenn die Zeiten gemessen sind._
+```bash
+sudo apt update && sudo apt install -y fastfetch tree htop
+sudo useradd -m -s /bin/bash nico
+echo "nico ALL=(ALL) NOPASSWD:ALL" | sudo tee /etc/sudoers.d/nico
+nano begruessung.txt
+nano info-nico.txt
+sudo mkdir /home/nico/projekte && sudo chown nico:nico /home/nico/projekte
+```
+
+Danach habe ich beide VMs gelöscht und `kn01v2` mit einem einzigen Befehl neu erstellt:
+
+```bash
+multipass launch --name kn01v2 --cloud-init cloud-init-kn01.yaml 26.04
+```
+
+| Variante | Aktive Arbeitszeit | Laufzeit der Befehle (gemessen) |
+|---|---|---|
+| Von Hand (VM `manuell`) | ca. 5 Minuten (geschätzt: Befehle tippen, Dateien schreiben, kontrollieren) | 33 Sekunden |
+| Mit cloud-init (ein Befehl) | ca. 10 Sekunden (einen Befehl tippen) | 75 Sekunden (wartet, bis cloud-init fertig ist) |
+
+Die Laufzeit von cloud-init ist zwar länger, aber da muss ich nichts machen, nur warten. Die aktive Zeit ist das, was zählt.
+
+### Reflexion
+
+Von Hand passieren schnell Fehler: Man vertippt sich beim Benutzernamen oder in der sudoers-Zeile, vergisst ein Paket oder setzt die Rechte vom Ordner falsch (z. B. gehört `projekte` dann `root` statt `nico`). Bei cloud-init steht alles einmal in der Datei. Wenn die Datei stimmt, ist das Ergebnis jedes Mal gleich, und man kann nichts vergessen. Wenn ich morgen 10 solche VMs brauche, müsste ich von Hand alles 10 Mal machen, also ca. 50 Minuten, und jede VM wäre ein bisschen anders. Mit cloud-init ist es 10 Mal der gleiche Befehl, oder ein kleines Skript mit einer Schleife. Die Datei liegt im Git, man sieht jede Änderung und kann sie weitergeben. Eine Grenze von cloud-init ist, dass es nur beim **ersten** Start läuft: Wenn ich die Datei später ändere, passiert bei einer laufenden VM nichts, ich muss die VM neu erstellen. Ausserdem merkt man Fehler erst im Log (`/var/log/cloud-init-output.log`), wie bei `neofetch` in C1. Und für Dinge, die man laufend auf vielen Servern ändern muss, braucht es eher ein Tool wie Ansible.
+
+Am Schluss habe ich die VM `manuell` gelöscht. `kn01v2` lasse ich laufen, damit ich sie bei der Abnahme zeigen kann.
