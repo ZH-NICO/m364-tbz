@@ -1,0 +1,5 @@
+# State und Provider-Ordner gehören nicht ins Git
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
