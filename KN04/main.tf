@@ -31,6 +31,7 @@ data "aws_vpc" "default" {
 resource "aws_subnet" "kn04" {
   vpc_id                  = data.aws_vpc.default.id # ID der Standard-VPC aus der Datenquelle
   cidr_block              = local.subnet
+  availability_zone       = "us-east-1a" # fest, in us-east-1e gibt es kein t3.micro
   map_public_ip_on_launch = true # Instanzen bekommen eine öffentliche IP (sonst kein SSH)
 
   tags = { Name = "Sub-KN04-${local.gruppe}" }
